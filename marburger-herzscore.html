@@ -1,0 +1,204 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marburger Herzscore</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 24px 18px;
+  max-width: 650px; margin-inline: auto;
+  background: #17191e; color: #eeeeef;
+  font-family: system-ui, sans-serif;
+}
+a { color: #aabbe0; text-decoration: none; }
+.back { display: inline-block; margin-bottom: 24px; }
+h1 { font-size: 25px; margin-bottom: 6px; }
+.sub { color: #9297a3; font-size: 14px; margin-bottom: 26px; }
+.section { margin: 24px 0 10px; font-weight: 650; }
+label { display: block; margin: 16px 0 8px; }
+select, input[type=number] {
+  width: 100%; padding: 13px;
+  background: #242730; color: white;
+  border: 1px solid #444956; border-radius: 9px;
+  font-size: 16px;
+}
+.question {
+  padding: 16px 0;
+  border-bottom: 1px solid #30333b;
+}
+.question p { margin: 0 0 12px; font-weight: 550; }
+.options { display: flex; gap: 20px; }
+.options label {
+  display: flex; align-items: center;
+  gap: 7px; margin: 4px 0; color: #c9cbd1;
+}
+input[type=radio] { accent-color: #9cafd9; }
+.hint { color: #9297a3; font-size: 13px; line-height: 1.5; margin-top: 7px; }
+.result {
+  margin-top: 28px; padding: 20px;
+  background: #242730; border: 1px solid #444956;
+  border-radius: 12px; display: none;
+}
+.score { font-size: 42px; font-weight: 700; }
+.result h2 { margin: 8px 0; font-size: 20px; }
+.result p { line-height: 1.5; }
+button {
+  width: 100%; margin-top: 20px; padding: 14px;
+  background: #343b4b; color: white;
+  border: 0; border-radius: 9px; font-size: 16px;
+}
+.source { margin-top: 28px; color: #9297a3; font-size: 12px; line-height: 1.6; }
+</style>
+</head>
+<body>
+
+<a class="back" href="index.html">← Alle Rechner</a>
+
+<h1>Marburger Herzscore</h1>
+<div class="sub">Einschätzung der Wahrscheinlichkeit einer stenosierenden KHK bei Brustschmerz</div>
+
+<div class="section">1. Alter und Geschlecht</div>
+
+<label for="sex">Geschlecht</label>
+<select id="sex">
+  <option value="">Bitte auswählen</option>
+  <option value="m">Männlich</option>
+  <option value="w">Weiblich</option>
+</select>
+
+<label for="age">Alter in Jahren</label>
+<input type="number" id="age" min="18" max="120" placeholder="Alter eingeben">
+
+<div class="hint">1 Punkt bei Männern ≥ 55 Jahren bzw. Frauen ≥ 65 Jahren.</div>
+
+<div class="section">Weitere Kriterien</div>
+
+<div class="question">
+  <p>2. Bekannte vaskuläre Erkrankung?</p>
+  <div class="hint">Manifeste KHK, pAVK, Schlaganfall oder TIA.</div>
+  <div class="options">
+    <label><input type="radio" name="vascular" value="1"> Ja</label>
+    <label><input type="radio" name="vascular" value="0"> Nein</label>
+  </div>
+</div>
+
+<div class="question">
+  <p>3. Sind die Beschwerden belastungsabhängig?</p>
+  <div class="hint">Durch körperliche Belastung ausgelöst oder verstärkt bzw. nach Belastungsende rückläufig. Bewegungs- oder haltungsabhängige Schmerzen zählen nicht.</div>
+  <div class="options">
+    <label><input type="radio" name="load" value="1"> Ja</label>
+    <label><input type="radio" name="load" value="0"> Nein</label>
+  </div>
+</div>
+
+<div class="question">
+  <p>4. Sind die Schmerzen durch Palpation nicht reproduzierbar?</p>
+  <div class="options">
+    <label><input type="radio" name="palpation" value="1"> Ja</label>
+    <label><input type="radio" name="palpation" value="0"> Nein</label>
+  </div>
+</div>
+
+<div class="question">
+  <p>5. Vermutet der Patient selbst eine kardiale Ursache?</p>
+  <div class="options">
+    <label><input type="radio" name="suspicion" value="1"> Ja</label>
+    <label><input type="radio" name="suspicion" value="0"> Nein</label>
+  </div>
+  <div class="hint">Die Frage möglichst offen und nicht suggestiv stellen.</div>
+</div>
+
+<div class="result" id="result" aria-live="polite">
+  <div class="hint">Gesamtergebnis</div>
+  <div class="score" id="score"></div>
+  <h2 id="category"></h2>
+  <p id="probability"></p>
+  <p id="interpretation"></p>
+</div>
+
+<button onclick="resetForm()">Zurücksetzen</button>
+
+<div class="source">
+  <strong>Quelle:</strong><br>
+  DEGAM S3-Leitlinie 053-023: Brustschmerz –
+  primärärztliche Versorgung, Version 2.2, 2024.
+  <br>
+  <a href="https://register.awmf.org/assets/guidelines/053-023l_S3_Brustschmerz%E2%80%93primaeraerztliche-Versorgung_2025-07.pdf" target="_blank">
+  Leitlinie öffnen (PDF)
+  </a>
+  <p>Der Score unterstützt die klinische Einschätzung und ersetzt nicht die ärztliche Gesamtbeurteilung. Er ist insbesondere kein Ausschlussinstrument für ein akutes Koronarsyndrom.</p>
+</div>
+
+<script>
+const ids = ["vascular", "load", "palpation", "suspicion"];
+
+function calculate() {
+  const sex = document.getElementById("sex").value;
+  const ageValue = document.getElementById("age").value;
+  const age = Number(ageValue);
+
+  if (!sex || ageValue === "" || !Number.isFinite(age) ||
+      age < 18 || age > 120) {
+    document.getElementById("result").style.display = "none";
+    return;
+  }
+
+  const answers = ids.map(id =>
+    document.querySelector(`input[name="${id}"]:checked`)
+  );
+
+  if (answers.some(a => !a)) {
+    document.getElementById("result").style.display = "none";
+    return;
+  }
+
+  let score = 0;
+
+  if ((sex === "m" && age >= 55) ||
+      (sex === "w" && age >= 65)) score++;
+
+  answers.forEach(a => score += Number(a.value));
+
+  const categories = [
+    ["Geringe Wahrscheinlichkeit", "< 2,5 %"],
+    ["Geringe Wahrscheinlichkeit", "< 2,5 %"],
+    ["Geringe Wahrscheinlichkeit", "< 2,5 %"],
+    ["Mittlere Wahrscheinlichkeit", "ca. 17 %"],
+    ["Hohe Wahrscheinlichkeit", "ca. 50 %"],
+    ["Hohe Wahrscheinlichkeit", "ca. 50 %"]
+  ];
+
+  document.getElementById("score").textContent = score + " / 5";
+  document.getElementById("category").textContent = categories[score][0];
+  document.getElementById("probability").textContent =
+    "Validierte Wahrscheinlichkeit einer stenosierenden KHK als Ursache des Brustschmerzes: " +
+    categories[score][1] + ".";
+
+  document.getElementById("interpretation").textContent =
+    score <= 2
+      ? "Ein Wert bis 2 spricht für eine geringe KHK-Wahrscheinlichkeit. Die klinische Einschätzung muss einbezogen werden."
+      : "Ein Wert über 2 spricht für eine mittlere bis hohe KHK-Wahrscheinlichkeit. Weitere klinische Abklärung entsprechend dem Gesamtbild.";
+
+  document.getElementById("result").style.display = "block";
+}
+
+document.querySelectorAll("input, select").forEach(el => {
+  el.addEventListener("input", calculate);
+  el.addEventListener("change", calculate);
+});
+
+function resetForm() {
+  document.querySelectorAll("input").forEach(el => {
+    if (el.type === "radio") el.checked = false;
+    else el.value = "";
+  });
+  document.getElementById("sex").value = "";
+  document.getElementById("result").style.display = "none";
+}
+</script>
+
+</body>
+</html>
