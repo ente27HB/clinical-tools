@@ -1,0 +1,252 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mangelernährung – MST & GLIM</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:24px 18px;max-width:680px;margin-inline:auto;background:#17191e;color:#eee;font-family:system-ui,sans-serif}
+a{color:#aabbe0;text-decoration:none}
+.back{display:inline-block;margin-bottom:24px}
+h1{font-size:25px;margin-bottom:5px}
+.sub,.hint{color:#9297a3;font-size:13px;line-height:1.5}
+.section{font-size:19px;font-weight:650;margin:30px 0 12px}
+.card{background:#242730;border:1px solid #393d47;border-radius:12px;padding:17px;margin:14px 0}
+.question{padding:15px 0;border-bottom:1px solid #353842}
+.question:last-child{border:0}
+.question p{font-weight:550;margin:0 0 10px}
+label{display:block;margin:9px 0;color:#d4d5da}
+input[type=radio],input[type=checkbox]{accent-color:#9cafd9;margin-right:8px}
+input[type=number],select{width:100%;padding:12px;background:#242730;color:white;border:1px solid #444956;border-radius:8px;font-size:16px}
+.field{margin:14px 0}
+.field label{font-size:14px}
+button{width:100%;padding:14px;background:#343b4b;color:white;border:0;border-radius:9px;font-size:16px;margin-top:16px}
+.result{display:none;margin-top:18px;padding:18px;background:#292e3a;border-radius:10px;line-height:1.55}
+.result h2{margin:5px 0 10px;font-size:20px}
+.score{font-size:38px;font-weight:700}
+.warning{color:#e6c58e}
+.good{color:#a8d7b5}
+.small{font-size:12px;color:#9297a3;line-height:1.5}
+.hidden{display:none}
+</style>
+</head>
+<body>
+
+<a class="back" href="index.html">← Alle Rechner</a>
+<h1>Mangelernährung</h1>
+<div class="sub">Malnutrition Screening Tool (MST) · GLIM-Kriterien</div>
+
+<div class="section">1. Malnutrition Screening Tool (MST)</div>
+<div class="hint">Gewichtsverlust und verminderte Nahrungsaufnahme</div>
+
+<div class="card">
+<div class="question">
+<p>Haben Sie in den letzten Monaten ungewollt Gewicht verloren?</p>
+<label><input type="radio" name="loss" value="0"> Nein (0 Punkte)</label>
+<label><input type="radio" name="loss" value="1"> Ja, Gewichtsverlust</label>
+<label><input type="radio" name="loss" value="2"> Ich weiß es nicht (2 Punkte)</label>
+</div>
+
+<div id="amount" class="question hidden">
+<p>Falls ja: Wie viel Gewicht haben Sie verloren?</p>
+<label><input type="radio" name="kg" value="1"> 1–5 kg (1 Punkt)</label>
+<label><input type="radio" name="kg" value="2"> 6–10 kg (2 Punkte)</label>
+<label><input type="radio" name="kg" value="3"> 11–15 kg (3 Punkte)</label>
+<label><input type="radio" name="kg" value="4"> Mehr als 15 kg (4 Punkte)</label>
+<label><input type="radio" name="kg" value="2"> Ich weiß es nicht (2 Punkte)</label>
+</div>
+
+<div class="question">
+<p>Haben Sie weniger gegessen, weil der Appetit fehlte?</p>
+<label><input type="radio" name="appetite" value="0"> Nein (0 Punkte)</label>
+<label><input type="radio" name="appetite" value="1"> Ja (1 Punkt)</label>
+</div>
+<div id="mstResult" class="result" aria-live="polite"></div>
+</div>
+
+<div class="section">2. GLIM-Kriterien</div>
+<div class="hint">Diagnosesicherung bei auffälligem Screening. Mindestens ein phänotypisches UND ein ätiologisches Kriterium müssen erfüllt sein.</div>
+
+<div class="card">
+<strong>Phänotypische Kriterien</strong>
+
+<div class="question">
+<p>Ungewollter Gewichtsverlust</p>
+<div class="field">
+<label>Gewichtsverlust in Prozent</label>
+<input type="number" id="weightLoss" min="0" max="100" step="0.1" placeholder="z. B. 8">
+</div>
+<label>Zeitraum</label>
+<select id="period">
+<option value="">Bitte auswählen</option>
+<option value="6">Innerhalb von 6 Monaten</option>
+<option value="long">Über mehr als 6 Monate</option>
+</select>
+<div class="hint">Moderat: über 5 % in 6 Monaten oder über 10 % in mehr als 6 Monaten. Schwer: über 10 % bzw. über 20 %.</div>
+</div>
+
+<div class="question">
+<p>Niedriger BMI</p>
+<div class="field">
+<label>Alter in Jahren</label>
+<input type="number" id="age" min="18" max="120" placeholder="Alter">
+</div>
+<div class="field">
+<label>BMI (kg/m²)</label>
+<input type="number" id="bmi" min="5" max="100" step="0.1" placeholder="BMI">
+</div>
+<div class="hint">Unter 70 Jahre: unter 20, schwer unter 18,5. Ab 70 Jahre: unter 22, schwer unter 20.</div>
+</div>
+
+<div class="question">
+<p>Reduzierte Muskelmasse?</p>
+<label><input type="radio" name="muscle" value="yes"> Ja, nach geeigneter Messung festgestellt</label>
+<label><input type="radio" name="muscle" value="no"> Nein</label>
+<label><input type="radio" name="muscle" value="unknown"> Nicht untersucht / unbekannt</label>
+</div>
+</div>
+
+<div class="card">
+<strong>Ätiologische Kriterien</strong>
+
+<div class="question">
+<p>Reduzierte Nahrungsaufnahme oder Assimilation?</p>
+<label><input type="radio" name="intake" value="yes"> Ja</label>
+<label><input type="radio" name="intake" value="no"> Nein</label>
+<div class="hint">Kriterium: unter 50 % des Bedarfs für mehr als eine Woche oder jegliche Reduktion für mehr als zwei Wochen; alternativ chronische Malabsorption oder Maldigestion.</div>
+</div>
+
+<div class="question">
+<p>Systemische Inflammation?</p>
+<label><input type="radio" name="inflammation" value="yes"> Ja – akute Erkrankung/Verletzung oder chronische Inflammation</label>
+<label><input type="radio" name="inflammation" value="no"> Nein</label>
+</div>
+</div>
+
+<div id="glimResult" class="result" aria-live="polite"></div>
+
+<button onclick="resetAll()">Alle Angaben zurücksetzen</button>
+
+<div class="small" style="margin-top:28px">
+<strong>Quelle:</strong> Schlegel B, Lubomierski N. SOP Ernährungsscreening und -assessment. Allgemeinmedizin up2date. 2026;7:11–18. DOI: 10.1055/a-2751-5644.
+<br><br>
+GLIM: Cederholm T et al. Clin Nutr. 2019;38:1–9.
+<br><br>
+Der Rechner unterstützt die klinische Beurteilung und ersetzt keine vollständige Ernährungsdiagnostik. Die Muskelmassenbeurteilung erfordert eine geeignete validierte Methode. Bei fehlenden Angaben ist keine abschließende Einstufung möglich.
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const radio = name => document.querySelector(`input[name="${name}"]:checked`);
+
+function mst(){
+  const loss=radio("loss");
+  const appetite=radio("appetite");
+  $("amount").classList.toggle("hidden",!loss || loss.value!=="1");
+  if(!loss || !appetite || (loss.value==="1" && !radio("kg"))){
+    $("mstResult").style.display="none"; return;
+  }
+  let points=Number(loss.value);
+  if(loss.value==="1") points=Number(radio("kg").value);
+  points+=Number(appetite.value);
+  $("mstResult").style.display="block";
+  $("mstResult").innerHTML=`
+    <div class="score">${points} Punkte</div>
+    <h2 class="${points>=2?'warning':'good'}">${points>=2?'Mangelernährungsrisiko':'Kein erhöhtes Risiko im MST'}</h2>
+    ${points>=2?'Ab 2 Punkten: weiterführendes Ernährungsassessment und Therapie erwägen.':'0–1 Punkt: kein erhöhtes Risiko im MST.'}
+  `;
+}
+
+function glim(){
+  const wl=$("weightLoss").value;
+  const period=$("period").value;
+  const age=$("age").value;
+  const bmi=$("bmi").value;
+  const muscle=radio("muscle");
+  const intake=radio("intake");
+  const inflammation=radio("inflammation");
+
+  const weightEntered=wl!=="" && Number(wl)>=0 && period!=="";
+  const bmiEntered=age!=="" && bmi!=="" && Number(age)>=18 && Number(bmi)>0;
+  const phenotypeKnown=weightEntered || bmiEntered || (muscle && muscle.value!=="unknown");
+  const etiologyKnown=intake && inflammation;
+
+  if(!phenotypeKnown && !etiologyKnown){
+    $("glimResult").style.display="none"; return;
+  }
+
+  let phenotypes=[];
+  let severity=[];
+  let etiology=[];
+
+  if(weightEntered){
+    const w=Number(wl);
+    const moderate=period==="6"?w>5:w>10;
+    const severe=period==="6"?w>10:w>20;
+    if(moderate) phenotypes.push("Ungewollter Gewichtsverlust");
+    if(moderate) severity.push(severe?2:1);
+  }
+
+  if(bmiEntered){
+    const a=Number(age), b=Number(bmi);
+    const mild=a<70?b<20:b<22;
+    const severe=a<70?b<18.5:b<20;
+    if(mild) phenotypes.push("Niedriger BMI");
+    if(mild) severity.push(severe?2:1);
+  }
+
+  if(muscle && muscle.value==="yes"){
+    phenotypes.push("Reduzierte Muskelmasse");
+  }
+
+  if(intake && intake.value==="yes") etiology.push("Reduzierte Nahrungsaufnahme / Assimilation");
+  if(inflammation && inflammation.value==="yes") etiology.push("Systemische Inflammation");
+
+  const diagnosis=phenotypes.length>0 && etiology.length>0;
+  const allKnown=phenotypeKnown && etiologyKnown;
+  const result=$("glimResult");
+  result.style.display="block";
+
+  let html="<h2>GLIM-Auswertung</h2>";
+  html+=`<p><strong>Phänotypische Kriterien:</strong><br>${phenotypes.length?phenotypes.join("<br>"):"Keines nachgewiesen"}</p>`;
+  html+=`<p><strong>Ätiologische Kriterien:</strong><br>${etiology.length?etiology.join("<br>"):"Keines nachgewiesen"}</p>`;
+
+  if(!allKnown){
+    html+=`<p class="warning">Noch nicht vollständig beurteilbar. Bitte die fehlenden Angaben ergänzen.</p>`;
+  }else if(diagnosis){
+    html+=`<h2 class="warning">GLIM-Kriterien erfüllt</h2>`;
+    html+="Mangelernährung liegt nach GLIM vor.";
+    if(severity.includes(2)){
+      html+="<p><strong>Schweregrad: schwer</strong> – mindestens ein schweres Gewichtsverlust- oder BMI-Kriterium erfüllt.</p>";
+    }else if(severity.includes(1)){
+      html+="<p><strong>Schweregrad: moderat</strong> – anhand der Gewichtsverlust- bzw. BMI-Kriterien.</p>";
+    }else{
+      html+="<p class='warning'>Schweregrad anhand der vorliegenden Kriterien nicht sicher bestimmbar. Muskelmasse und weitere Messwerte gezielt beurteilen.</p>";
+    }
+  }else{
+    html+=`<h2 class="good">GLIM-Diagnosekriterien nicht erfüllt</h2>`;
+    html+="Mindestens eine der beiden erforderlichen Kriteriengruppen ist nicht erfüllt.";
+  }
+  result.innerHTML=html;
+}
+
+document.querySelectorAll("input,select").forEach(el=>{
+  el.addEventListener("input",()=>{mst();glim()});
+  el.addEventListener("change",()=>{mst();glim()});
+});
+
+function resetAll(){
+  document.querySelectorAll("input").forEach(el=>{
+    if(el.type==="radio"||el.type==="checkbox") el.checked=false;
+    else el.value="";
+  });
+  document.querySelectorAll("select").forEach(el=>el.selectedIndex=0);
+  $("mstResult").style.display="none";
+  $("glimResult").style.display="none";
+  $("amount").classList.add("hidden");
+}
+</script>
+</body>
+</html>
