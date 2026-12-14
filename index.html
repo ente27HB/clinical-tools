@@ -1,0 +1,146 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clinical Tools</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 28px 20px;
+  background: #17191e;
+  color: #eeeeef;
+  font-family: system-ui, sans-serif;
+  max-width: 700px;
+  margin-inline: auto;
+}
+
+h1 {
+  font-size: 25px;
+  margin-bottom: 6px;
+}
+
+.subtitle {
+  color: #9297a3;
+  font-size: 14px;
+  margin-bottom: 25px;
+}
+
+input {
+  width: 100%;
+  padding: 15px;
+  border-radius: 12px;
+  border: 1px solid #393d47;
+  background: #242730;
+  color: white;
+  font-size: 16px;
+  margin-bottom: 22px;
+}
+
+input:focus {
+  outline: 2px solid #8296c5;
+}
+
+.counter {
+  color: #9297a3;
+  font-size: 13px;
+  margin-bottom: 10px;
+}
+
+.tool {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 17px 12px;
+  border-bottom: 1px solid #30333b;
+  text-decoration: none;
+  color: inherit;
+}
+
+.tool:active {
+  background: #292d37;
+}
+
+.symbol {
+  font-size: 21px;
+}
+
+.tool small {
+  display: block;
+  color: #9297a3;
+  margin-top: 4px;
+}
+
+.arrow {
+  margin-left: auto;
+  color: #9297a3;
+}
+
+#empty {
+  display: none;
+  color: #9297a3;
+  padding: 20px 0;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Clinical Tools</h1>
+<div class="subtitle">Meine klinischen Rechner</div>
+
+<input
+  type="search"
+  id="search"
+  placeholder="Rechner suchen ..."
+  autocomplete="off"
+>
+
+<div class="counter" id="counter"></div>
+
+<div id="tools">
+
+  <a class="tool" href="marburger-herzscore.html">
+    <span class="symbol">♡</span>
+    <span>
+      Marburger Herzscore
+      <small>Thoraxschmerz · KHK</small>
+    </span>
+    <span class="arrow">›</span>
+  </a>
+
+</div>
+
+<div id="empty">Kein Rechner gefunden.</div>
+
+<script>
+const search = document.getElementById("search");
+const tools = document.getElementById("tools");
+const counter = document.getElementById("counter");
+const empty = document.getElementById("empty");
+
+function filterTools() {
+  const query = search.value.toLowerCase();
+  const items = [...tools.querySelectorAll(".tool")];
+  let visible = 0;
+
+  items.forEach(item => {
+    const match = item.textContent.toLowerCase().includes(query);
+    item.style.display = match ? "flex" : "none";
+    if (match) visible++;
+  });
+
+  counter.textContent = visible + " Rechner";
+  empty.style.display = visible ? "none" : "block";
+}
+
+search.addEventListener("input", filterTools);
+filterTools();
+</script>
+
+</body>
+</html>
